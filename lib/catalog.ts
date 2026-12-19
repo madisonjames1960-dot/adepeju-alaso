@@ -1,6 +1,6 @@
 import "server-only";
 import { unstable_cache } from "next/cache";
-import { OCCASIONS, STYLES, seedCatalog, type Catalog, type Fabric, type Look } from "./data";
+import { OCCASIONS, STYLES, seedCatalog, type Catalog, type Look } from "./data";
 import { readCatalogJson } from "./store";
 
 export const CATALOG_TAG = "catalog";
@@ -24,7 +24,7 @@ export const getCatalog = unstable_cache(
 /** What visitors see: hidden items left out. */
 export async function getPublicCatalog(): Promise<Catalog> {
   const c = await getCatalog();
-  return { looks: c.looks.filter((l) => !l.hidden), fabrics: c.fabrics.filter((f) => !f.hidden), updatedAt: c.updatedAt };
+  return { looks: c.looks.filter((l) => !l.hidden), updatedAt: c.updatedAt };
 }
 
 const ID = /^[a-z0-9][a-z0-9-]{1,59}$/;
@@ -39,8 +39,8 @@ const OCC_SET = new Set(OCCASIONS.filter((o) => o !== "Every occasion"));
 /** Checks a catalogue from the admin page field by field before it is saved. */
 export function validateCatalog(raw: unknown): { ok: true; catalog: Catalog } | { ok: false; error: string } {
   const r = raw as Partial<Catalog>;
-  if (!r || !Array.isArray(r.looks) || !Array.isArray(r.fabrics)) return { ok: false, error: "The catalogue could not be read." };
-  if (r.looks.length > 300 || r.fabrics.length > 300) return { ok: false, error: "Too many items." };
+  if (!r || !Array.isArray(r.looks)) return { ok: false, error: "The catalogue could not be read." };
+  if (r.looks.length > 300) return { ok: false, error: "Too many items." };
   const ids = new Set<string>();
   const looks: Look[] = [];
   for (const l of r.looks as Look[]) {
@@ -73,26 +73,5 @@ export function validateCatalog(raw: unknown): { ok: true; catalog: Catalog } | 
       figure: l.figure, // the drawn stand-in; only the starting looks carry one
     });
   }
-  const fabrics: Fabric[] = [];
-  for (const f of r.fabrics as Fabric[]) {
-    const name = text(f.name, 60);
-    if (!ID.test(f.id ?? "") || ids.has(f.id)) return { ok: false, error: `A fabric has a broken id (${name || "no name"}).` };
-    ids.add(f.id);
-    if (name.length < 2) return { ok: false, error: "Every fabric needs a name." };
-    const p = price(f.pricePerYard);
-    if (Number.isNaN(p)) return { ok: false, error: `The price per yard for ${name} must be a whole number of naira.` };
-    if (!okImage(f.image)) return { ok: false, error: `The photo for ${name} is not one of the shop's uploads.` };
-    if (!f.image && !f.pattern) return { ok: false, error: `Add a photo of ${name}.` };
-    fabrics.push({
-      id: f.id,
-      name,
-      type: text(f.type, 60) || "Fabric",
-      note: text(f.note, 160),
-      pricePerYard: p,
-      image: f.image,
-      pattern: f.pattern,
-      hidden: f.hidden === true,
-    });
-  }
-  return { ok: true, catalog: { looks, fabrics, updatedAt: new Date().toISOString() } };
+  return { ok: true, catalog: { looks, updatedAt: new Date().toISOString() } };
 }

@@ -9,11 +9,10 @@ export async function POST(req: Request) {
   if (!(await isAdmin())) return NextResponse.json({ error: "Please log in again." }, { status: 401 });
   const form = await req.formData().catch(() => null);
   const file = form?.get("file");
-  const folder = form?.get("folder") === "fabrics" ? "fabrics" : "looks";
   if (!(file instanceof Blob)) return NextResponse.json({ error: "No photo was sent." }, { status: 400 });
   if (file.size > MAX) return NextResponse.json({ error: "That photo is too large. Use one under 4 MB." }, { status: 413 });
   try {
-    const url = await saveImage(new Uint8Array(await file.arrayBuffer()), folder);
+    const url = await saveImage(new Uint8Array(await file.arrayBuffer()), "looks");
     return NextResponse.json({ url });
   } catch (e) {
     return NextResponse.json({ error: (e as Error).message || "Upload failed." }, { status: 400 });

@@ -1,5 +1,4 @@
 import Runway from "@/components/Runway";
-import Fabrics from "@/components/Fabrics";
 import MadeToSize from "@/components/MadeToSize";
 import { CONTACT, waLink } from "@/lib/data";
 
@@ -8,8 +7,6 @@ export default function Home() {
     <>
       <main id="main">
         <Runway />
-
-        <Fabrics />
 
         <section className="closeup" aria-labelledby="closeup-head">
           <div className="container">
@@ -48,7 +45,7 @@ export default function Home() {
                     Chat with Adépẹ̀jú
                   </a>
                   <br />
-                  Send the look or the fabric you want.
+                  Send the look you want.
                 </p>
               </li>
               <li>

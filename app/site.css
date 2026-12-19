@@ -3,7 +3,7 @@
  * axes: light/roman-serif/warm · posture: restrained · contrast: pass · fold: pass · v2.0.0 */
 /* Hallmark · pre-emit critique: P4 H4 E4 S5 R4 V4 · weakest: R, two things move (the air and the walk); the air stays behind the hero only and the walk runs only on a tap or when Play is pressed */
 /* Hallmark · waive 80 · dress forms stand in for looks whose photos are still coming, each swaps to her cut-out with no layout change · the runway needs its full queue to read as a show before the shoot ends */
-/* Hallmark · waive 39b · each fabric is a hanging cotton strip 56px wide, the whole strip is its button · Atelier sets the choice of cloth as sample strips on a rail */
+/* Hallmark · waive 77 · the order section is four ruled contact rows, each a label and one link to WhatsApp, a call or Instagram · contact facts are short by nature and the rows already run to the right edge of the grid */
 @import url("./tokens.css");
 @import url("./base.css");
 
@@ -121,32 +121,6 @@ section { position: relative; }
 .pieces__note { font-size: var(--text-sm); color: var(--color-muted); }
 .pieces__actions { display: flex; flex-wrap: wrap; gap: var(--space-sm); }
 
-/* ---------- fabrics ---------- */
-.fabrics { padding-block: var(--section-gap) var(--section-gap-s); background: var(--color-paper); }
-.fabrics__grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--gap-columns); align-items: start; }
-.strips { grid-column: 1 / 6; position: relative; display: flex; justify-content: space-between; padding: var(--space-md) var(--space-md) 0; min-height: 520px; }
-.strips__rail { position: absolute; left: 0; right: 0; top: var(--space-md); height: 1px; background: var(--color-ink-2); }
-.strip { position: relative; display: flex; flex-direction: column; align-items: center; width: 64px; padding: 0; border: 0; background: none; color: var(--color-ink); cursor: pointer; transition: transform var(--dur-long) var(--ease-out); }
-.strip.is-chosen { transform: translateY(56px); }
-.strip:hover:not(.is-chosen) { transform: translateY(8px); }
-.strip:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 4px; }
-.strip__thread { width: 1px; height: 20px; background: var(--color-ink-2); }
-.strip__thread::before { content: ""; display: block; width: 8px; height: 8px; transform: translate(-50%, -50%); border: 1px solid var(--color-ink-2); border-radius: 50%; background: var(--color-paper); }
-.strip__body { display: flex; gap: var(--space-xs); writing-mode: vertical-rl; width: 56px; height: 240px; padding: var(--space-md) 0; align-items: center; border-radius: var(--radius-strip) var(--radius-strip) 0 0; background: linear-gradient(160deg, var(--card-lit), var(--color-card) 55%, var(--card-shade)); box-shadow: var(--shadow-card), inset 1px 1px 0 var(--lit); text-shadow: 0 1px 0 var(--lit); }
-.strip__no { font-size: var(--text-sm); color: var(--color-muted); }
-.strip__name { font: var(--serif-small) var(--text-md)/1 var(--font-display); }
-.strip__tip { width: 56px; height: auto; margin-top: -1px; filter: drop-shadow(2px 6px 6px var(--floor-shadow)); }
-
-.cloth { grid-column: 6 / 13; display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--space-xl); align-items: end; }
-.cloth__swatch { width: 100%; height: auto; aspect-ratio: 4 / 5; box-shadow: var(--shadow-card); }
-.cloth__card { display: grid; gap: var(--space-md); justify-items: start; }
-.cloth__card h3 { font-size: var(--text-xl); }
-.cloth__type { margin-top: calc(-1 * var(--space-sm)); font-size: var(--text-sm); color: var(--color-muted); }
-.yards { display: grid; gap: var(--space-xs); width: 100%; padding-top: var(--space-md); border-top: var(--rule-head) solid var(--color-ink); }
-.yards__label { font-size: var(--text-sm); color: var(--color-muted); }
-.yards__ctl { display: flex; align-items: center; gap: var(--space-md); }
-.yards__val { min-width: 2ch; font: var(--display-weight) var(--text-2xl)/1 var(--font-display); color: var(--color-ink); text-align: center; font-variant-numeric: tabular-nums; }
-
 /* ---------- close-up ---------- */
 .closeup { padding-block: var(--section-gap-s) var(--section-gap); }
 .closeup h2 { margin-bottom: var(--space-2xl); }
@@ -220,7 +194,6 @@ html:not(.js) .fit__panels li { opacity: 1; }
 .shop__top { padding-block: var(--space-3xl) var(--space-2xl); }
 .shop__top .lead { margin-top: var(--space-md); }
 .shop-sec { padding-bottom: var(--section-gap); }
-.shop-sec--fabrics { padding-top: var(--section-gap-s); border-top: var(--rule-hair) solid var(--color-rule); }
 .shop-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--space-lg); margin-bottom: var(--space-xl); }
 .shop-filters { display: grid; gap: var(--space-2xs); justify-items: end; min-width: 0; max-width: 100%; }
 .shop-count { margin-bottom: var(--space-lg); font-size: var(--text-sm); color: var(--color-muted); }
@@ -228,8 +201,6 @@ html:not(.js) .fit__panels li { opacity: 1; }
 .tile { display: grid; gap: var(--space-md); color: var(--color-ink-2); text-decoration: none; }
 .tile__pic { display: block; height: 420px; padding: var(--space-lg) var(--space-md) var(--space-sm); background: var(--color-paper-2); transition: background-color var(--dur-short) var(--ease-out); }
 .tile__pic .fig-img, .tile__pic .fig-form { width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; }
-.tile__pic--cloth { padding: 0; height: 300px; }
-.tile__pic--cloth .swatch { width: 100%; height: 100%; display: block; }
 .tile:hover .tile__pic { background: var(--color-paper-3); }
 .tile:hover .tile__name { text-decoration: underline; text-decoration-color: var(--color-accent); text-underline-offset: 0.2em; }
 .tile:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 4px; }
@@ -237,7 +208,6 @@ html:not(.js) .fit__panels li { opacity: 1; }
 .tile__no { font-size: var(--text-sm); color: var(--color-muted); }
 .tile__name { font: var(--serif-small) var(--text-title)/1.2 var(--font-display); color: var(--color-ink); }
 .tile__meta { font-size: var(--text-sm); color: var(--color-muted); }
-.tiles--fabric { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 .empty { display: grid; justify-items: start; gap: var(--space-md); padding: var(--space-2xl) 0; border-top: var(--rule-hair) solid var(--color-rule); }
 
 /* ---------- product ---------- */
@@ -249,9 +219,6 @@ html:not(.js) .fit__panels li { opacity: 1; }
 .product__pic { grid-column: 1 / 8; margin: 0; position: sticky; top: calc(72px + var(--space-lg)); height: min(78svh, 760px); min-height: 520px; padding: var(--space-xl) var(--space-lg) var(--space-md); background: var(--color-paper-2); display: flex; flex-direction: column; }
 .product__pic .fig-img, .product__pic .fig-form { flex: 1 1 auto; min-height: 0; width: 100%; object-fit: contain; object-position: 50% 100%; }
 .product__pic figcaption { margin-top: var(--space-sm); font-size: var(--text-sm); color: var(--color-muted); }
-.product__pic--cloth { padding: 0; }
-.product__pic--cloth .swatch { flex: 1 1 auto; width: 100%; min-height: 0; }
-.product__pic--cloth figcaption { padding: var(--space-sm) var(--space-md); background: var(--color-paper-2); margin: 0; }
 .product__info { grid-column: 8 / 13; display: grid; gap: var(--space-md); padding-top: var(--space-lg); }
 .product__info h1 { font-size: var(--text-display-s); line-height: 1.05; }
 .product__meta { color: var(--color-muted); }
@@ -294,14 +261,12 @@ html:not(.js) .fit__panels li { opacity: 1; }
 
 @media (max-width: 75rem) {
   .tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .tiles--fabric { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 @media (max-width: 60rem) {
   .shop__top { padding-block: var(--space-xl) var(--space-lg); }
   .shop-filters { justify-items: start; width: 100%; }
-  .tiles, .tiles--fabric { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-xl) var(--gap-columns); }
+  .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-xl) var(--gap-columns); }
   .tile__pic { height: 320px; }
-  .tile__pic--cloth { height: 200px; }
   .product__grid { grid-template-columns: minmax(0, 1fr); }
   .crumbs, .product__pic, .product__info, .product__step { grid-column: auto; }
   .product__pic { position: relative; top: 0; height: 62svh; min-height: 380px; }
@@ -346,12 +311,6 @@ html:not(.js) .fit__panels li { opacity: 1; }
 
   .head-split { grid-template-columns: minmax(0, 1fr); gap: var(--space-md); }
   .head-split h2, .head-split .lead { grid-column: auto; }
-  .fabrics__grid { grid-template-columns: minmax(0, 1fr); gap: var(--space-xl); }
-  .strips, .cloth { grid-column: auto; }
-  .strips { min-height: 380px; }
-  .strip__body { height: 180px; }
-  .cloth { grid-template-columns: minmax(0, 1fr); }
-  .cloth__swatch { max-height: 60svh; }
 
   .fit__grid { grid-template-columns: minmax(0, 1fr); }
   .fit__pin, .fit__text { grid-column: auto; }
@@ -368,15 +327,12 @@ html:not(.js) .fit__panels li { opacity: 1; }
   .pieces__body { padding: var(--space-lg); }
 }
 @media (max-width: 40rem) {
-  .strip { width: 52px; }
-  .strip__body { width: 48px; }
-  .strip__tip { width: 48px; }
   .foot__mast { flex-direction: column; align-items: flex-start; gap: var(--space-md); font-size: clamp(2.25rem, 11vw, 3.5rem); }
 }
 @media (prefers-reduced-motion: reduce) {
   .fig { transition: opacity 1ms linear; }
   .runway__stage.is-ready .fig__sway, .runway__stage.is-walking .fig__sway, .js .look-card { animation: none; }
-  .strip, .fit__ink, .fit__panels li, .btn, .icon-btn, .seg label { transition: none; }
+  .fit__ink, .fit__panels li, .btn, .icon-btn, .seg label { transition: none; }
 }
 .order-box__price .price--ask { font: 400 var(--text-md)/1.4 var(--font-body); color: var(--color-muted); }
 .order-box .seg label { border-color: var(--color-rule); }
@@ -440,7 +396,6 @@ html:not(.js) .fit__panels li { opacity: 1; }
 .fig-img--light { mix-blend-mode: multiply; }
 .fig.is-light { mix-blend-mode: multiply; }
 .air { z-index: auto; }
-.swatch--photo { width: 100%; height: 100%; object-fit: cover; display: block; }
 .admin-login { display: grid; gap: var(--space-lg); max-width: 28rem; }
 .admin-login__form { display: grid; gap: var(--space-md); }
 .admin { display: grid; gap: var(--space-lg); padding-bottom: var(--space-4xl); }

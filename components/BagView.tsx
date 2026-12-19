@@ -6,7 +6,6 @@ import { useCatalog } from "./CatalogProvider";
 import { bagTotal, count, describeItem, itemKey, itemName, lineTotal, orderMessage, parseCustomer, type Customer } from "@/lib/order";
 import { useBag } from "./BagProvider";
 import Figure from "./Figure";
-import Swatch from "./Swatch";
 
 const PAYSTACK_ON = process.env.NEXT_PUBLIC_PAYSTACK_ENABLED === "1";
 const EMPTY: Customer = { name: "", phone: "", email: "", address: "", note: "" };
@@ -14,7 +13,7 @@ const EMPTY: Customer = { name: "", phone: "", email: "", address: "", note: "" 
 export default function BagView() {
   const { items, ready, setCount, remove } = useBag();
   const cat = useCatalog();
-  const { looks: LOOKS, fabrics: FABRICS } = cat;
+  const { looks: LOOKS } = cat;
   const [c, setC] = useState<Customer>(EMPTY);
   const [err, setErr] = useState<{ field?: keyof Customer; text: string }>({ text: "" });
   const [busy, setBusy] = useState(false);
@@ -70,7 +69,7 @@ export default function BagView() {
   if (!items.length)
     return (
       <div className="bag__empty">
-        <p>Your bag is empty. Pick a look on the runway or a fabric by the yard.</p>
+        <p>Your bag is empty. Pick a look on the runway.</p>
         <a className="btn" href="/shop/">
           Go to the shop
         </a>
@@ -100,26 +99,23 @@ export default function BagView() {
         <ul className="bag__list">
           {items.map((i) => {
             const k = itemKey(i);
-            const look = i.kind === "look" ? LOOKS.find((l) => l.id === i.id) : undefined;
-            const fabric = i.kind === "fabric" ? FABRICS.find((f) => f.id === i.id) : undefined;
+            const look = LOOKS.find((l) => l.id === i.id);
             const t = lineTotal(i, cat);
             return (
               <li key={k} className="bag__item">
-                <a className="bag__pic" href={look ? `/look/${i.id}/` : `/fabric/${i.id}/`} aria-label={itemName(i, cat)}>
+                <a className="bag__pic" href={`/look/${i.id}/`} aria-label={itemName(i, cat)}>
                   {look && <Figure look={look} />}
-                  {fabric && <Swatch fabric={fabric} scale={1.2} className={`bag-${fabric.id}`} />}
                 </a>
                 <div className="bag__body">
                   <p className="bag__name">{itemName(i, cat)}</p>
                   <p className="bag__desc">{describeItem(i, cat).replace(`${itemName(i, cat)}, `, "")}</p>
                   <div className="bag__row">
-                    <div className="qty__ctl" role="group" aria-label={`${i.kind === "look" ? "Quantity" : "Yards"} of ${itemName(i, cat)}`}>
+                    <div className="qty__ctl" role="group" aria-label={`Quantity of ${itemName(i, cat)}`}>
                       <button type="button" className="icon-btn" aria-label="One less" disabled={count(i) <= 1} onClick={() => setCount(k, count(i) - 1)}>
                         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12 H18" /></svg>
                       </button>
                       <output className="bag__count">
                         {count(i)}
-                        {i.kind === "fabric" ? " yd" : ""}
                       </output>
                       <button type="button" className="icon-btn" aria-label="One more" onClick={() => setCount(k, count(i) + 1)}>
                         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12 H18 M12 6 V18" /></svg>

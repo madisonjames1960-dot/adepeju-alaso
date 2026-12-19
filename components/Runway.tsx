@@ -111,7 +111,7 @@ export default function Runway() {
       <div className="container runway__grid">
         <div className="runway__intro">
           <h1 id="runway-head">Walk the runway, then wear it.</h1>
-          <p className="lead">Ready-to-wear bubus, gowns and sets, and fabric by the yard.</p>
+          <p className="lead">Ready-to-wear bubus, gowns, dresses and sets for every occasion.</p>
         </div>
 
         <figure className="runway__show">

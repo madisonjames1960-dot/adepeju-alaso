@@ -1,4 +1,4 @@
-import { FABRIC_PRICES_PER_YARD, LOOK_PRICES } from "./prices";
+import { LOOK_PRICES } from "./prices";
 
 // All shop content lives here. Phase 4 moves this into the admin dashboard + database.
 
@@ -252,67 +252,15 @@ export const OCCASIONS: ("Every occasion" | Occasion)[] = [
 ];
 
 
-export type Fabric = {
-  id: string;
-  name: string;
-  type: string;
-  pattern?: Pattern; // drawn sample until a photo of the cloth is added
-  note: string;
-  pricePerYard?: number; // naira; empty until she sets it
-  image?: string; // a photo of the real cloth; the drawn pattern shows until one is added
-  hidden?: boolean;
-};
-
-export type Catalog = { looks: Look[]; fabrics: Fabric[]; updatedAt?: string };
+export type Catalog = { looks: Look[]; updatedAt?: string };
 
 /** The starting catalogue, used until she saves her own from the admin page. */
 export function seedCatalog(): Catalog {
-  return JSON.parse(JSON.stringify({ looks: LOOKS, fabrics: FABRICS }));
+  return JSON.parse(JSON.stringify({ looks: LOOKS }));
 }
 
 export function lookIn(cat: Catalog, id: string) {
   return cat.looks.find((l) => l.id === id);
 }
-export function fabricIn(cat: Catalog, id: string) {
-  return cat.fabrics.find((f) => f.id === id);
-}
 
-export const FABRICS: Fabric[] = [
-  {
-    id: "f-gold-dust",
-    name: "Gold Dust",
-    type: "Ankara wax print",
-    pattern: { kind: "circles", base: "#111111", c1: "#c9a227", c2: "#f3e2a9" },
-    note: "Wax print with a gold motif on black.",
-  },
-  {
-    id: "f-indigo",
-    name: "Indigo River",
-    type: "Àdìrẹ",
-    pattern: { kind: "adire", base: "#1f3a8a", c1: "#e8eefc", c2: "#2c4fae" },
-    note: "Indigo àdìrẹ with river lines and dots.",
-  },
-  {
-    id: "f-ivory",
-    name: "Ivory Crown",
-    type: "Aṣọ-òkè",
-    pattern: { kind: "asooke", base: "#f1e8d6", c1: "#c9a227", c2: "#e6d3a3" },
-    note: "Ivory aṣọ-òkè with gold stripes.",
-  },
-  {
-    id: "f-sunset",
-    name: "Sunset Grid",
-    type: "Ankara wax print",
-    pattern: { kind: "diamond", base: "#d4622a", c1: "#1d3f8f", c2: "#f4d8a8" },
-    note: "Orange and cobalt diamonds, for sets.",
-  },
-  {
-    id: "f-emerald",
-    name: "Emerald Cord",
-    type: "Lace",
-    pattern: { kind: "lace", base: "#0f5a3f", c1: "#bfe3cf", c2: "#d4af37" },
-    note: "Green cord lace with gold thread.",
-  },
-];
 
-for (const f of FABRICS) if (FABRIC_PRICES_PER_YARD[f.id] > 0) f.pricePerYard = FABRIC_PRICES_PER_YARD[f.id];

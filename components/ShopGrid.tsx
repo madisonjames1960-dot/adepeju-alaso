@@ -4,11 +4,10 @@ import { useMemo, useState } from "react";
 import { OCCASIONS, STYLES } from "@/lib/data";
 import { useCatalog } from "./CatalogProvider";
 import Figure from "./Figure";
-import Swatch from "./Swatch";
 import Price from "./Price";
 
 export default function ShopGrid() {
-  const { looks: LOOKS, fabrics: FABRICS } = useCatalog();
+  const { looks: LOOKS } = useCatalog();
   const lookNumber = (l: (typeof LOOKS)[number]) => LOOKS.indexOf(l) + 1;
   const [style, setStyle] = useState<(typeof STYLES)[number]>("All");
   const [occasion, setOccasion] = useState<(typeof OCCASIONS)[number]>("Every occasion");
@@ -91,30 +90,6 @@ export default function ShopGrid() {
         </div>
       </section>
 
-      <section className="shop-sec shop-sec--fabrics" id="fabrics-list" aria-labelledby="fab-head">
-        <div className="container">
-          <div className="shop-head">
-            <h2 id="fab-head">Fabric by the yard</h2>
-            <p className="lead">Pick a cloth, then the yards. She can sew it for you too.</p>
-          </div>
-          <ul className="tiles tiles--fabric">
-            {FABRICS.map((f) => (
-              <li key={f.id}>
-                <a className="tile" href={`/fabric/${f.id}/`}>
-                  <span className="tile__pic tile__pic--cloth">
-                    <Swatch fabric={f} scale={1.6} className="tile-sw" />
-                  </span>
-                  <span className="tile__text">
-                    <span className="tile__name">{f.name}</span>
-                    <span className="tile__meta">{f.type}</span>
-                    <Price value={f.pricePerYard} unit="a yard" />
-                  </span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
     </>
   );
 }

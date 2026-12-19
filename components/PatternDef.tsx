@@ -1,6 +1,6 @@
 import type { Pattern } from "@/lib/data";
 
-/** SVG <pattern> for Ankara, lace, àdìrẹ, aṣọ-òkè and beaded fabrics. */
+/** SVG <pattern> for Ankara, lace, àdìrẹ, aṣọ-òkè and beaded prints. */
 export default function PatternDef({ id, p, scale = 1 }: { id: string; p: Pattern; scale?: number }) {
   const t = `scale(${scale})`;
   switch (p.kind) {

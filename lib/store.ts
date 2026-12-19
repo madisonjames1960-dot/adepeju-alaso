@@ -53,7 +53,7 @@ export function sniffImage(buf: Uint8Array): string | null {
   return null;
 }
 
-export async function saveImage(buf: Uint8Array, folder: "looks" | "fabrics"): Promise<string> {
+export async function saveImage(buf: Uint8Array, folder: "looks"): Promise<string> {
   const type = sniffImage(buf);
   if (!type) throw new Error("Only JPEG, PNG or WebP photos can be uploaded.");
   const name = `${folder}/${randomUUID()}.${TYPES[type]}`;
@@ -72,7 +72,7 @@ export async function saveImage(buf: Uint8Array, folder: "looks" | "fabrics"): P
 export async function readLocalUpload(parts: string[]) {
   if (useBlob()) return null;
   const rel = parts.join("/");
-  if (!/^(looks|fabrics)\/[\w-]+\.(webp|jpg|png)$/.test(rel)) return null;
+  if (!/^looks\/[\w-]+\.(webp|jpg|png)$/.test(rel)) return null;
   try {
     return await fs.readFile(path.join(LOCAL_DIR, "uploads", rel));
   } catch {

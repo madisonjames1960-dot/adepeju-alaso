@@ -4,6 +4,3 @@ export const LOOK_PRICES: Record<string, number> = {
   // "oba-gold": 65000,
 };
 
-export const FABRIC_PRICES_PER_YARD: Record<string, number> = {
-  // "f-gold-dust": 3500,
-};

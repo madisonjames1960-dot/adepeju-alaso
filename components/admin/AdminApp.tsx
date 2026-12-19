@@ -1,9 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { OCCASIONS, STYLES, naira, type Catalog, type Fabric, type Look, type Occasion, type Style } from "@/lib/data";
+import { OCCASIONS, STYLES, naira, type Catalog, type Look, type Occasion, type Style } from "@/lib/data";
 import Figure from "../Figure";
-import Swatch from "../Swatch";
 
 const SIZE_CHOICES = ["6", "8", "10", "12", "14", "16", "18", "20", "Free size", "Custom"];
 const STYLE_CHOICES = STYLES.filter((s) => s !== "All") as Style[];
@@ -13,7 +12,7 @@ const slug = (s: string) =>
   `${s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) || "item"}-${Math.random().toString(36).slice(2, 6)}`;
 
 /** Shrinks a phone photo before upload and notices if it is already cut out. */
-async function preparePhoto(file: File, trim: boolean): Promise<{ blob: Blob; clear: boolean }> {
+async function preparePhoto(file: File): Promise<{ blob: Blob; clear: boolean }> {
   const bmp = await createImageBitmap(file);
   const scale = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
   const w = Math.round(bmp.width * scale), h = Math.round(bmp.height * scale);
@@ -27,7 +26,7 @@ async function preparePhoto(file: File, trim: boolean): Promise<{ blob: Blob; cl
   for (let i = 3; i < px.length; i += 4 * 97) if (px[i] < 250) see++;
   const clear = see / (px.length / (4 * 97)) > 0.05;
   let out = c;
-  if (trim && !clear) {
+  if (!clear) {
     // trim the empty wall around the person, so every look stands at the same size on the runway
     let top = h, left = w, right = 0, bottom = 0;
     for (let y = 0; y < h; y += 2)
@@ -56,23 +55,20 @@ async function preparePhoto(file: File, trim: boolean): Promise<{ blob: Blob; cl
   return { blob, clear };
 }
 
-async function upload(file: File, folder: "looks" | "fabrics") {
-  const { blob, clear } = await preparePhoto(file, folder === "looks");
+async function upload(file: File) {
+  const { blob, clear } = await preparePhoto(file);
   const fd = new FormData();
   fd.append("file", blob, "photo.webp");
-  fd.append("folder", folder);
   const r = await fetch("/api/admin/upload/", { method: "POST", body: fd });
   const d = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(d.error || "Upload failed.");
   return { url: d.url as string, clear };
 }
 
-type Tab = "looks" | "fabrics";
-type Draft = { kind: "look"; v: Look; isNew: boolean } | { kind: "fabric"; v: Fabric; isNew: boolean } | null;
+type Draft = { v: Look; isNew: boolean } | null;
 
 export default function AdminApp({ initial }: { initial: Catalog }) {
   const [cat, setCat] = useState<Catalog>(initial);
-  const [tab, setTab] = useState<Tab>("looks");
   const [dirty, setDirty] = useState(false);
   const [saving, setSaving] = useState(false);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
@@ -92,18 +88,17 @@ export default function AdminApp({ initial }: { initial: Catalog }) {
     setMsg(null);
   };
 
-  const move = (t: Tab, i: number, d: -1 | 1) => {
-    const list = [...cat[t]] as (Look | Fabric)[];
+  const move = (i: number, d: -1 | 1) => {
+    const list = [...cat.looks];
     const j = i + d;
     if (j < 0 || j >= list.length) return;
     [list[i], list[j]] = [list[j], list[i]];
-    change({ ...cat, [t]: list });
+    change({ ...cat, looks: list });
   };
-  const toggle = (t: Tab, i: number) => change({ ...cat, [t]: cat[t].map((x, k) => (k === i ? { ...x, hidden: !x.hidden } : x)) });
-  const removeAt = (t: Tab, i: number) => {
-    const name = cat[t][i].name;
-    if (!window.confirm(`Delete "${name}"? You can still undo by not saving.`)) return;
-    change({ ...cat, [t]: cat[t].filter((_, k) => k !== i) });
+  const toggle = (i: number) => change({ ...cat, looks: cat.looks.map((x, k) => (k === i ? { ...x, hidden: !x.hidden } : x)) });
+  const removeAt = (i: number) => {
+    if (!window.confirm(`Delete "${cat.looks[i].name}"? You can still undo by not saving.`)) return;
+    change({ ...cat, looks: cat.looks.filter((_, k) => k !== i) });
   };
 
   const save = async () => {
@@ -131,7 +126,6 @@ export default function AdminApp({ initial }: { initial: Catalog }) {
   };
 
   const newLook = (): Look => ({ id: slug("look"), name: "", style: "Bubu", occasions: ["Owambe"], pieces: [], sizes: ["Free size", "Custom"], photoBg: "light" });
-  const newFabric = (): Fabric => ({ id: slug("fabric"), name: "", type: "Ankara", note: "" });
 
   return (
     <div className="admin">
@@ -142,56 +136,44 @@ export default function AdminApp({ initial }: { initial: Catalog }) {
         </button>
       </div>
 
-      <div className="seg admin__tabs" role="tablist" aria-label="What to edit">
-        {(["looks", "fabrics"] as Tab[]).map((t) => (
-          <button key={t} type="button" role="tab" aria-selected={tab === t} className={`admin__tab${tab === t ? " is-on" : ""}`} onClick={() => setTab(t)}>
-            {t === "looks" ? `Looks (${cat.looks.length})` : `Fabrics (${cat.fabrics.length})`}
-          </button>
-        ))}
-      </div>
+      <p className="admin__count">{cat.looks.length === 1 ? "1 look" : `${cat.looks.length} looks`}. The order here is the order on the runway.</p>
 
-      <button
-        className="btn btn--quiet admin__add"
-        type="button"
-        onClick={() => setDraft(tab === "looks" ? { kind: "look", v: newLook(), isNew: true } : { kind: "fabric", v: newFabric(), isNew: true })}
-      >
-        {tab === "looks" ? "Add a look" : "Add a fabric"}
+      <button className="btn btn--quiet admin__add" type="button" onClick={() => setDraft({ v: newLook(), isNew: true })}>
+        Add a look
       </button>
 
       <ol className="admin__list">
-        {(cat[tab] as (Look | Fabric)[]).map((item, i) => {
-          const isLook = tab === "looks";
-          const p = isLook ? (item as Look).price : (item as Fabric).pricePerYard;
-          return (
-            <li key={item.id} className={`admin__row${item.hidden ? " is-hidden" : ""}`}>
-              <span className="admin__thumb">{isLook ? <Figure look={item as Look} /> : <Swatch fabric={item as Fabric} scale={0.8} className={`adm-${item.id}`} />}</span>
-              <span className="admin__info">
-                <span className="admin__name">{item.name || "No name"}</span>
-                <span className="admin__meta">
-                  {typeof p === "number" ? `${naira(p)}${isLook ? "" : " a yard"}` : "No price yet"}
-                  {item.hidden ? ". Hidden from the shop" : ""}
-                </span>
+        {cat.looks.map((item, i) => (
+          <li key={item.id} className={`admin__row${item.hidden ? " is-hidden" : ""}`}>
+            <span className="admin__thumb">
+              <Figure look={item} />
+            </span>
+            <span className="admin__info">
+              <span className="admin__name">{item.name || "No name"}</span>
+              <span className="admin__meta">
+                {typeof item.price === "number" ? naira(item.price) : "No price yet"}
+                {item.hidden ? ". Hidden from the shop" : ""}
               </span>
-              <span className="admin__actions">
-                <button type="button" className="text-btn" onClick={() => setDraft(isLook ? { kind: "look", v: { ...(item as Look) }, isNew: false } : { kind: "fabric", v: { ...(item as Fabric) }, isNew: false })}>
-                  Edit
-                </button>
-                <button type="button" className="text-btn" onClick={() => toggle(tab, i)}>
-                  {item.hidden ? "Show" : "Hide"}
-                </button>
-                <button type="button" className="text-btn" aria-label={`Move ${item.name} up`} disabled={i === 0} onClick={() => move(tab, i, -1)}>
-                  Up
-                </button>
-                <button type="button" className="text-btn" aria-label={`Move ${item.name} down`} disabled={i === cat[tab].length - 1} onClick={() => move(tab, i, 1)}>
-                  Down
-                </button>
-                <button type="button" className="text-btn admin__del" onClick={() => removeAt(tab, i)}>
-                  Delete
-                </button>
-              </span>
-            </li>
-          );
-        })}
+            </span>
+            <span className="admin__actions">
+              <button type="button" className="text-btn" onClick={() => setDraft({ v: { ...item }, isNew: false })}>
+                Edit
+              </button>
+              <button type="button" className="text-btn" onClick={() => toggle(i)}>
+                {item.hidden ? "Show" : "Hide"}
+              </button>
+              <button type="button" className="text-btn" aria-label={`Move ${item.name} up`} disabled={i === 0} onClick={() => move(i, -1)}>
+                Up
+              </button>
+              <button type="button" className="text-btn" aria-label={`Move ${item.name} down`} disabled={i === cat.looks.length - 1} onClick={() => move(i, 1)}>
+                Down
+              </button>
+              <button type="button" className="text-btn admin__del" onClick={() => removeAt(i)}>
+                Delete
+              </button>
+            </span>
+          </li>
+        ))}
       </ol>
 
       <div className={`admin__bar${dirty ? " is-dirty" : ""}`} role="region" aria-label="Save">
@@ -208,13 +190,7 @@ export default function AdminApp({ initial }: { initial: Catalog }) {
           draft={draft}
           onCancel={() => setDraft(null)}
           onDone={(d) => {
-            if (d.kind === "look") {
-              const list = d.isNew ? [d.v, ...cat.looks] : cat.looks.map((l) => (l.id === d.v.id ? d.v : l));
-              change({ ...cat, looks: list });
-            } else {
-              const list = d.isNew ? [d.v, ...cat.fabrics] : cat.fabrics.map((f) => (f.id === d.v.id ? d.v : f));
-              change({ ...cat, fabrics: list });
-            }
+            change({ ...cat, looks: d.isNew ? [d.v, ...cat.looks] : cat.looks.map((l) => (l.id === d.v.id ? d.v : l)) });
             setDraft(null);
           }}
         />
@@ -228,16 +204,13 @@ function Editor({ draft, onCancel, onDone }: { draft: NonNullable<Draft>; onCanc
   const [d, setD] = useState(draft);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
-  const [priceText, setPriceText] = useState(() => {
-    const p = draft.kind === "look" ? draft.v.price : draft.v.pricePerYard;
-    return typeof p === "number" ? String(p) : "";
-  });
+  const [priceText, setPriceText] = useState(() => (typeof draft.v.price === "number" ? String(draft.v.price) : ""));
 
   useEffect(() => {
     ref.current?.showModal();
   }, []);
 
-  const set = (patch: Partial<Look> & Partial<Fabric>) => setD((x) => ({ ...x, v: { ...x.v, ...patch } }) as NonNullable<Draft>);
+  const set = (patch: Partial<Look>) => setD((x) => ({ ...x, v: { ...x.v, ...patch } }));
 
   const onFile = async (f: File | undefined) => {
     if (!f) return;
@@ -248,8 +221,8 @@ function Editor({ draft, onCancel, onDone }: { draft: NonNullable<Draft>; onCanc
     setBusy(true);
     setErr("");
     try {
-      const r = await upload(f, d.kind === "look" ? "looks" : "fabrics");
-      set(d.kind === "look" ? { image: r.url, photoBg: r.clear ? "clear" : "light" } : { image: r.url });
+      const r = await upload(f);
+      set({ image: r.url, photoBg: r.clear ? "clear" : "light" });
     } catch (e) {
       setErr((e as Error).message);
     } finally {
@@ -258,26 +231,17 @@ function Editor({ draft, onCancel, onDone }: { draft: NonNullable<Draft>; onCanc
   };
 
   const finish = () => {
-    const v = d.v;
-    if (v.name.trim().length < 2) return setErr("Write a name.");
+    const l = d.v;
+    if (l.name.trim().length < 2) return setErr("Write a name.");
+    if (!l.image && !l.figure) return setErr("Add a photo of the look.");
+    if (!l.occasions.length) return setErr("Tick at least one occasion.");
+    if (!l.pieces.filter((p) => p.trim()).length) return setErr("List at least one piece.");
+    if (!l.sizes.length) return setErr("Tick at least one size.");
     const digits = priceText.replace(/[^\d]/g, "");
-    const price = digits ? Number(digits) : undefined;
-    if (d.kind === "look") {
-      const l = d.v;
-      if (!l.image && !l.figure) return setErr("Add a photo of the look.");
-      if (!l.occasions.length) return setErr("Tick at least one occasion.");
-      if (!l.pieces.filter(Boolean).length) return setErr("List at least one piece.");
-      if (!l.sizes.length) return setErr("Tick at least one size.");
-      onDone({ ...d, v: { ...l, name: l.name.trim(), pieces: l.pieces.map((p) => p.trim()).filter(Boolean), price } });
-    } else {
-      const f = d.v;
-      if (!f.image && !f.pattern) return setErr("Add a photo of the fabric.");
-      onDone({ ...d, v: { ...f, name: f.name.trim(), pricePerYard: price } });
-    }
+    onDone({ ...d, v: { ...l, name: l.name.trim(), pieces: l.pieces.map((p) => p.trim()).filter(Boolean), price: digits ? Number(digits) : undefined } });
   };
 
-  const look = d.kind === "look" ? d.v : null;
-  const fabric = d.kind === "fabric" ? d.v : null;
+  const look = d.v;
 
   return (
     <dialog ref={ref} className="editor" aria-labelledby="editor-head" onClose={onCancel}>
@@ -288,18 +252,18 @@ function Editor({ draft, onCancel, onDone }: { draft: NonNullable<Draft>; onCanc
           finish();
         }}
       >
-        <h2 id="editor-head">{d.isNew ? (look ? "New look" : "New fabric") : `Edit ${d.v.name}`}</h2>
+        <h2 id="editor-head">{d.isNew ? "New look" : `Edit ${d.v.name}`}</h2>
 
         <div className="editor__photo">
           <span className="editor__pic">
-            {look && (look.image || look.figure) ? <Figure look={look} /> : fabric && (fabric.image || fabric.pattern) ? <Swatch fabric={fabric} scale={1} className="ed" /> : <span className="fig-empty">No photo yet</span>}
+            {look.image || look.figure ? <Figure look={look} /> : <span className="fig-empty">No photo yet</span>}
           </span>
           <label className="btn btn--quiet editor__file">
-            {busy ? "Uploading…" : look?.image || fabric?.image ? "Change photo" : "Add photo"}
+            {busy ? "Uploading…" : look.image ? "Change photo" : "Add photo"}
             <input type="file" accept="image/jpeg,image/png,image/webp" className="visually-hidden" disabled={busy} onChange={(e) => onFile(e.target.files?.[0])} />
           </label>
           <p className="editor__hint">
-            {look ? "Best on a plain white or light wall, full body, phone held upright." : "A flat, well-lit photo of the cloth, filling the frame."}
+            Best on a plain white or light wall, full body, phone held upright.
           </p>
         </div>
 
@@ -308,8 +272,7 @@ function Editor({ draft, onCancel, onDone }: { draft: NonNullable<Draft>; onCanc
           <input id="ed-name" value={d.v.name} maxLength={80} onChange={(e) => set({ name: e.target.value })} />
         </label>
 
-        {look && (
-          <>
+        <>
             <label className="form-field">
               <span>Style</span>
               <select id="ed-style" value={look.style} onChange={(e) => set({ style: e.target.value as Style })}>
@@ -349,23 +312,9 @@ function Editor({ draft, onCancel, onDone }: { draft: NonNullable<Draft>; onCanc
               <span>Group photo (several pieces side by side)</span>
             </label>
           </>
-        )}
-
-        {fabric && (
-          <>
-            <label className="form-field">
-              <span>Type, like Ankara, Àdìrẹ, Lace or Aṣọ-òkè</span>
-              <input id="ed-type" value={fabric.type} maxLength={60} onChange={(e) => set({ type: e.target.value })} />
-            </label>
-            <label className="form-field">
-              <span>One line about it (optional)</span>
-              <input id="ed-note" value={fabric.note} maxLength={160} onChange={(e) => set({ note: e.target.value })} />
-            </label>
-          </>
-        )}
 
         <label className="form-field">
-          <span>{look ? "Price in naira (leave empty for Price on WhatsApp)" : "Price per yard in naira (leave empty for Price on WhatsApp)"}</span>
+          <span>Price in naira (leave empty for Price on WhatsApp)</span>
           <input id="ed-price" inputMode="numeric" value={priceText} onChange={(e) => setPriceText(e.target.value)} placeholder="65000" />
         </label>
 

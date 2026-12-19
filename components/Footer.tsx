@@ -11,7 +11,6 @@ export default function Footer() {
         <nav className="foot__links" aria-label="Footer">
           <a href="/#runway">Runway</a>
           <a href="/shop/">Shop</a>
-          <a href="/shop/#fabrics-list">Fabrics</a>
           <a href="/#made-to-size">Custom fit</a>
           <a href="/#order">Order</a>
         </nav>

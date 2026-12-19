@@ -3,7 +3,7 @@ import PatternDef from "./PatternDef";
 
 /**
  * One look on the runway. With a cut-out photo it shows the photo.
- * Until the photo arrives it shows a dress form wearing the look's fabric
+ * Until the photo arrives it shows a dress form wearing the look's print
  * (a stand-in: the cut-out replaces it, no layout change).
  */
 const BODY: Record<string, string> = {

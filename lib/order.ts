@@ -2,32 +2,28 @@
 // The server always re-prices from lib/data, so a changed price in the browser cannot lower a charge.
 import { MEASUREMENTS, type Catalog } from "./data";
 
-export type BagItem =
-  | { kind: "look"; id: string; size: string; qty: number; measurements?: Record<string, string> }
-  | { kind: "fabric"; id: string; yards: number; sew?: boolean };
+export type BagItem = { kind: "look"; id: string; size: string; qty: number; measurements?: Record<string, string> };
 
 export type Customer = { name: string; phone: string; email: string; address: string; note: string };
 
-export const LIMITS = { qty: 20, yards: 60, items: 30, text: 300 };
+export const LIMITS = { qty: 20, items: 30, text: 300 };
 
 export function itemKey(i: BagItem) {
-  return i.kind === "look"
-    ? `look:${i.id}:${i.size}:${i.measurements ? MEASUREMENTS.map((k) => i.measurements![k]).join("/") : ""}`
-    : `fabric:${i.id}:${i.sew ? "sew" : ""}`;
+  return `look:${i.id}:${i.size}:${i.measurements ? MEASUREMENTS.map((k) => i.measurements![k]).join("/") : ""}`;
 }
 
 export function itemName(i: BagItem, cat: Catalog) {
-  return i.kind === "look" ? cat.looks.find((l) => l.id === i.id)?.name ?? i.id : cat.fabrics.find((f) => f.id === i.id)?.name ?? i.id;
+  return cat.looks.find((l) => l.id === i.id)?.name ?? i.id;
 }
 
 /** Unit price in naira, or undefined if she has not set one. */
 export function unitPrice(i: BagItem, cat: Catalog): number | undefined {
-  const v = i.kind === "look" ? cat.looks.find((l) => l.id === i.id)?.price : cat.fabrics.find((f) => f.id === i.id)?.pricePerYard;
+  const v = cat.looks.find((l) => l.id === i.id)?.price;
   return typeof v === "number" && v > 0 ? v : undefined;
 }
 
 export function count(i: BagItem) {
-  return i.kind === "look" ? i.qty : i.yards;
+  return i.qty;
 }
 
 export function lineTotal(i: BagItem, cat: Catalog) {
@@ -71,11 +67,6 @@ export function parseBag(raw: unknown, cat: Catalog): { ok: true; items: BagItem
         }
       }
       items.push({ kind: "look", id: look.id, size: r.size, qty: r.qty as number, measurements });
-    } else if (r?.kind === "fabric") {
-      const f = cat.fabrics.find((x) => x.id === r.id && !x.hidden);
-      if (!f) return { ok: false, error: "One fabric in the bag no longer exists." };
-      if (!isInt(r.yards, LIMITS.yards)) return { ok: false, error: `Check the yards for ${f.name}.` };
-      items.push({ kind: "fabric", id: f.id, yards: r.yards as number, sew: r.sew === true });
     } else {
       return { ok: false, error: "The bag has an item it cannot read." };
     }
@@ -96,11 +87,8 @@ export function parseCustomer(raw: unknown, needEmail: boolean): { ok: true; cus
 }
 
 export function describeItem(i: BagItem, cat: Catalog) {
-  if (i.kind === "look") {
-    const m = i.measurements ? ` (${MEASUREMENTS.map((k) => `${k} ${i.measurements![k]}`).join(", ")} in)` : "";
-    return `${itemName(i, cat)}, size ${i.size}${m}, quantity ${i.qty}`;
-  }
-  return `${itemName(i, cat)}, ${i.yards} yards${i.sew ? ", to be sewn" : ""}`;
+  const m = i.measurements ? ` (${MEASUREMENTS.map((k) => `${k} ${i.measurements![k]}`).join(", ")} in)` : "";
+  return `${itemName(i, cat)}, size ${i.size}${m}, quantity ${i.qty}`;
 }
 
 export function orderMessage(items: BagItem[], c: Customer, cat: Catalog, extra?: string) {

@@ -21,7 +21,7 @@ function read(): BagItem[] {
   try {
     const raw = localStorage.getItem(KEY);
     const v = raw ? JSON.parse(raw) : [];
-    return Array.isArray(v) ? v : [];
+    return Array.isArray(v) ? v.filter((i) => i && i.kind === "look") : [];
   } catch {
     return [];
   }
@@ -60,12 +60,7 @@ export function BagProvider({ children }: { children: React.ReactNode }) {
         const k = itemKey(i);
         const found = prev.find((p) => itemKey(p) === k);
         if (!found) return [...prev, i].slice(0, LIMITS.items);
-        return prev.map((p) => {
-          if (itemKey(p) !== k) return p;
-          if (p.kind === "look" && i.kind === "look") return { ...p, qty: Math.min(LIMITS.qty, p.qty + i.qty) };
-          if (p.kind === "fabric" && i.kind === "fabric") return { ...p, yards: Math.min(LIMITS.yards, p.yards + i.yards) };
-          return p;
-        });
+        return prev.map((p) => (itemKey(p) === k ? { ...p, qty: Math.min(LIMITS.qty, p.qty + i.qty) } : p));
       }),
     [update]
   );
@@ -73,12 +68,7 @@ export function BagProvider({ children }: { children: React.ReactNode }) {
   const setCount = useCallback(
     (key: string, n: number) =>
       update((prev) =>
-        prev.map((p) => {
-          if (itemKey(p) !== key) return p;
-          return p.kind === "look"
-            ? { ...p, qty: Math.max(1, Math.min(LIMITS.qty, n)) }
-            : { ...p, yards: Math.max(1, Math.min(LIMITS.yards, n)) };
-        })
+        prev.map((p) => (itemKey(p) === key ? { ...p, qty: Math.max(1, Math.min(LIMITS.qty, n)) } : p))
       ),
     [update]
   );
@@ -87,7 +77,7 @@ export function BagProvider({ children }: { children: React.ReactNode }) {
   const clear = useCallback(() => update(() => []), [update]);
 
   const value = useMemo(
-    () => ({ items, ready, add, setCount, remove, clear, count: items.reduce((n, i) => n + (i.kind === "look" ? i.qty : 1), 0) }),
+    () => ({ items, ready, add, setCount, remove, clear, count: items.reduce((n, i) => n + i.qty, 0) }),
     [items, ready, add, setCount, remove, clear]
   );
   return <BagCtx.Provider value={value}>{children}</BagCtx.Provider>;
