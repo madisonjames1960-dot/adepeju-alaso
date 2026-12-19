@@ -1,0 +1,9 @@
+node_modules/
+.next/
+out/
+.env*
+.data/
+public/uploads/
+.hallmark/shots/
+*.tsbuildinfo
+next-env.d.ts
