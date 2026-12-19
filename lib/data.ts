@@ -4,9 +4,7 @@ import { FABRIC_PRICES_PER_YARD, LOOK_PRICES } from "./prices";
 
 export const CONTACT = {
   whatsapp: "2349034560165", // 0903 456 0165
-  whatsappDisplay: "0903 456 0165",
   phone: "+2348139954415",
-  phoneDisplay: "0813 995 4415",
   instagram: "apparelsbyadepeju",
 };
 

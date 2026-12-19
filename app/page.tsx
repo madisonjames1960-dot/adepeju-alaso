@@ -45,7 +45,7 @@ export default function Home() {
                 <h3>WhatsApp</h3>
                 <p>
                   <a href={waLink("Hello Adépẹ̀jú, I would like to order.")} target="_blank" rel="noopener">
-                    {CONTACT.whatsappDisplay}
+                    Chat with Adépẹ̀jú
                   </a>
                   <br />
                   Send the look, the fabric or your measurements.
@@ -54,14 +54,14 @@ export default function Home() {
               <li>
                 <h3>Call</h3>
                 <p>
-                  <a href={`tel:${CONTACT.phone}`}>{CONTACT.phoneDisplay}</a>
+                  <a href={`tel:${CONTACT.phone}`}>Call Adépẹ̀jú</a>
                 </p>
               </li>
               <li>
                 <h3>Instagram</h3>
                 <p>
                   <a href={`https://instagram.com/${CONTACT.instagram}`} target="_blank" rel="noopener">
-                    @{CONTACT.instagram}
+                    See her latest pieces
                   </a>
                 </p>
               </li>

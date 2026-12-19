@@ -15,7 +15,7 @@ export default function Footer() {
           <a href="/#made-to-size">Made to size</a>
           <a href="/#order">Order</a>
         </nav>
-        <p className="foot__legal">© 2026 Adépẹ̀jú Aláṣọ, also known as Apparels by Adépẹ̀jú.</p>
+        <p className="foot__legal">© 2026 Adépẹ̀jú Aláṣọ</p>
       </div>
     </footer>
   );
