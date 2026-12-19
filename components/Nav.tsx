@@ -9,7 +9,7 @@ const LINKS = [
   { href: "/#runway", label: "Runway" },
   { href: "/shop/", label: "Shop" },
   { href: "/shop/#fabrics-list", label: "Fabrics" },
-  { href: "/#made-to-size", label: "Made to size" },
+  { href: "/#made-to-size", label: "Custom fit" },
 ];
 
 export default function Nav() {

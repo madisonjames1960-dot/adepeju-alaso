@@ -65,7 +65,7 @@ export default function LookOrder({ look }: { look: Look }) {
       </p>
 
       <fieldset className="seg seg--wrap">
-        <legend id="size-legend">Size</legend>
+        <legend id="size-legend">Size. Ready to wear; choose Custom for a fit to your measurements.</legend>
         {look.sizes.map((s) => (
           <span key={s}>
             <input

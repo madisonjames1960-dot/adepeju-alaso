@@ -48,7 +48,7 @@ export default function Home() {
                     Chat with Adépẹ̀jú
                   </a>
                   <br />
-                  Send the look, the fabric or your measurements.
+                  Send the look or the fabric you want.
                 </p>
               </li>
               <li>

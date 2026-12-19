@@ -65,8 +65,8 @@ export default function PiecesDialog({
             </fieldset>
             <p className="pieces__note">
               {size === "Custom"
-                ? "Send your measurements in the chat and she sews it to them."
-                : "Prices come in the WhatsApp chat."}
+                ? "Send your measurements in the chat and she cuts it to fit you."
+                : "Ready to wear in the sizes shown. Prices come in the WhatsApp chat."}
             </p>
             <div className="pieces__actions">
               <a className="btn" href={waLink(msg)} target="_blank" rel="noopener">

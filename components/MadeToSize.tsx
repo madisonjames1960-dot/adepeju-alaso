@@ -6,9 +6,9 @@ import { waLink } from "@/lib/data";
 const MEASURES = ["Bust", "Waist", "Hips", "Shoulder", "Sleeve", "Full length"];
 
 const PANELS = [
-  { title: "Choose the look or the cloth", line: "A look from the runway, or any fabric by the yard." },
+  { title: "Choose the look", line: "Any piece from the runway, the same ready-to-wear style." },
   { title: "Send six measurements", line: "Write them on WhatsApp in inches. A photo of the tape works too." },
-  { title: "She cuts and sews to them", line: "Your piece is made for your body, not a size chart." },
+  { title: "She cuts it to fit you", line: "The look you chose, made to your measurements instead of a standard size." },
 ];
 
 export default function MadeToSize() {
@@ -34,7 +34,7 @@ export default function MadeToSize() {
           <div className={`stock fit__card is-step-${step}`} aria-hidden="true">
             <p className="fit__house">Adépẹ̀jú Aláṣọ</p>
             <p className="fit__for">
-              {step === 0 ? "Your look or fabric" : step === 1 ? "Your measurements" : "Cut and sewn for you"}
+              {step === 0 ? "Your chosen look" : step === 1 ? "Your measurements" : "Cut to fit you"}
             </p>
             <ul className="fit__lines">
               {MEASURES.map((m, i) => (
@@ -51,7 +51,7 @@ export default function MadeToSize() {
         </div>
 
         <div className="fit__text">
-          <h2 id="fit-head">Can she sew it to my size?</h2>
+          <h2 id="fit-head">Between two sizes?</h2>
           <ol className="fit__panels">
             {PANELS.map((p, i) => (
               <li
@@ -69,11 +69,11 @@ export default function MadeToSize() {
           </ol>
           <a
             className="btn btn--quiet"
-            href={waLink("Hello Adépẹ̀jú, I would like something sewn to my measurements.")}
+            href={waLink("Hello Adépẹ̀jú, I would like a custom fit for one of your looks.")}
             target="_blank"
             rel="noopener"
           >
-            Send measurements
+            Ask for a custom fit
           </a>
         </div>
       </div>

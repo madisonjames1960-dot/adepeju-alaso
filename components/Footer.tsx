@@ -12,7 +12,7 @@ export default function Footer() {
           <a href="/#runway">Runway</a>
           <a href="/shop/">Shop</a>
           <a href="/shop/#fabrics-list">Fabrics</a>
-          <a href="/#made-to-size">Made to size</a>
+          <a href="/#made-to-size">Custom fit</a>
           <a href="/#order">Order</a>
         </nav>
         <p className="foot__legal">© 2026 Adépẹ̀jú Aláṣọ</p>

@@ -17,7 +17,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   const { id } = await params;
   const l = lookIn(await getPublicCatalog(), id);
   return l
-    ? { title: `${l.name} | Adépẹ̀jú Aláṣọ`, description: `${l.name}: ${l.pieces.join(", ")}. Sewn by Adépẹ̀jú, order on WhatsApp.` }
+    ? { title: `${l.name} | Adépẹ̀jú Aláṣọ`, description: `${l.name}: ${l.pieces.join(", ")}. Ready to wear from Adépẹ̀jú Aláṣọ. Order on WhatsApp.` }
     : {};
 }
 

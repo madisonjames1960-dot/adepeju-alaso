@@ -12,7 +12,7 @@ import { getPublicCatalog } from "@/lib/catalog";
 export const metadata: Metadata = {
   title: "Adépẹ̀jú Aláṣọ | Bubus, gowns, sets and fabric by the yard",
   description:
-    "Walk the runway of looks by Adépẹ̀jú: bubus, gowns and sets sewn to your size, plus Ankara, àdìrẹ, aṣọ-òkè and lace by the yard. Order on WhatsApp.",
+    "Ready-to-wear bubus, gowns, dresses and sets by Adépẹ̀jú Aláṣọ. Pick your size and wear it, or ask for a custom fit. Ankara, àdìrẹ, aṣọ-òkè and lace by the yard. Order on WhatsApp.",
 };
 
 export const viewport: Viewport = { themeColor: "#efe9df" };
